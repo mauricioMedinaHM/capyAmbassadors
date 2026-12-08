@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ensureFonts, renderCredential, type RenderOptions } from '../lib/credential'
+import { ensureFonts, exportSize, renderCredential, type RenderOptions } from '../lib/credential'
 
 interface PreviewProps {
   options: RenderOptions
@@ -53,5 +53,15 @@ export function Preview({ options, label, reink }: PreviewProps) {
     return () => cancelAnimationFrame(raf)
   }, [options, fontsReady, frame])
 
-  return <canvas ref={canvasRef} width={2400} height={1350} role="img" aria-label={label} />
+  const size = exportSize(options.data.format)
+  return (
+    <canvas
+      ref={canvasRef}
+      width={size.width}
+      height={size.height}
+      style={{ aspectRatio: `${size.width} / ${size.height}` }}
+      role="img"
+      aria-label={label}
+    />
+  )
 }

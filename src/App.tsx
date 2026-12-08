@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import {
   DOTS,
   canvasToPng,
+  exportSize,
+  handlesOf,
   renderCardOnly,
   renderCredential,
   type Backdrop,
   type CredentialData,
   type Crop,
+  type Format,
   type Platform,
   type RenderOptions,
   type Tone,
@@ -44,19 +47,24 @@ const DEFAULT_CROP: Crop = { zoom: 1, cx: 0.5, cy: 0.42 }
 
 const DEFAULTS: CredentialData = {
   name: '',
-  platform: 'x',
-  handle: '',
+  x: '',
+  github: '',
   city: '',
   tone: 'screentone',
   dots: DOTS.initial,
   backdrop: 'white',
+  format: 'post',
 }
 
-const PLATFORMS: { value: Platform; label: string; icon: ReactNode; iconOnly?: boolean }[] = [
-  // The X mark is the name, so the visible label would only repeat it.
-  { value: 'x', label: 'X', icon: <XLogo />, iconOnly: true },
-  { value: 'github', label: 'GitHub', icon: <GitHubLogo /> },
+const FORMATS: { value: Format; label: string }[] = [
+  { value: 'post', label: 'Post 16:9' },
+  { value: 'story', label: 'Story 9:16' },
 ]
+/** What each format is for, shown under the export buttons. */
+const FORMAT_NOTE: Record<Format, string> = {
+  post: 'sized for X and LinkedIn posts',
+  story: 'sized for Instagram stories',
+}
 const BACKDROPS: { value: Backdrop; label: string }[] = [
   { value: 'white', label: 'White' },
   { value: 'black', label: 'Black' },
@@ -69,35 +77,27 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:\/*/i
 const DOMAIN = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|ai|dev|co|me|app|social|xyz)$/
 
 /**
- * Accepts "@you", "you", or a profile address, and switches network when the
- * address names one. Dots, hyphens and underscores are all kept: the card
- * shows the nickname as the person writes it.
+ * Accepts "@you", "you", or a profile address, and returns the handle in it.
+ * Dots, hyphens and underscores are all kept: the card shows the nickname as
+ * the person writes it.
  */
-function parseHandle(raw: string, current: Platform): { handle: string; platform: Platform } {
+function parseHandle(raw: string, platform: Platform): string {
   let value = raw.trim()
-  let platform = current
   if (ADDRESS.test(value)) {
     const hasScheme = SCHEME.test(value)
     const rest = value.replace(SCHEME, '')
     const slash = rest.indexOf('/')
     const head = slash < 0 ? rest : rest.slice(0, slash)
     const host = head.replace(/^(?:www|mobile|m)\./i, '').toLowerCase()
-    if (hasScheme || DOMAIN.test(host)) {
-      if (host === 'github.com') platform = 'github'
-      else if (host === 'x.com' || host === 'twitter.com') platform = 'x'
-      // The handle is the first thing after the site; until it is typed there is none.
-      value = slash < 0 ? '' : rest.slice(slash + 1)
-    } else {
-      // "you/anything": a handle with something trailing it.
-      value = head
-    }
+    // After a site, the handle is the first thing in the path; until it is typed there is none.
+    // Otherwise it is "you/anything": a handle with something trailing it.
+    value = hasScheme || DOMAIN.test(host) ? (slash < 0 ? '' : rest.slice(slash + 1)) : head
   }
-  const handle = value
+  return value
     .replace(/^@+/, '')
     .split(/[/?#\s]/)[0]
     .replace(/[^A-Za-z0-9._-]/g, '')
     .slice(0, HANDLE_MAX[platform])
-  return { handle, platform }
 }
 
 /** A saved or linked dot size, snapped to the slider's steps; null when it is not a usable number. */
@@ -113,26 +113,34 @@ function initialData(): CredentialData {
     const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
     if (saved && typeof saved === 'object') {
       const s = saved as Record<string, unknown>
-      if (s.platform === 'x' || s.platform === 'github') data.platform = s.platform
       if (s.tone === 'screentone' || s.tone === 'mono' || s.tone === 'color') data.tone = s.tone
       if (s.backdrop === 'white' || s.backdrop === 'black') data.backdrop = s.backdrop
       data.dots = dotSize(s.dots) ?? data.dots
       if (typeof s.name === 'string') data.name = s.name.slice(0, NAME_MAX)
       if (typeof s.city === 'string') data.city = s.city.slice(0, CITY_MAX)
-      if (typeof s.handle === 'string') data.handle = parseHandle(s.handle, data.platform).handle
+      if (s.format === 'post' || s.format === 'story') data.format = s.format
+      if (typeof s.x === 'string') data.x = parseHandle(s.x, 'x')
+      if (typeof s.github === 'string') data.github = parseHandle(s.github, 'github')
+      // Saved before the card could carry both handles: one handle and its network.
+      if (typeof s.handle === 'string' && typeof s.x !== 'string' && typeof s.github !== 'string') {
+        const platform: Platform = s.platform === 'github' ? 'github' : 'x'
+        data[platform] = parseHandle(s.handle, platform)
+      }
     }
   } catch {
     // Storage is unavailable or corrupt: start clean.
   }
   // A link can carry the fields, so whoever runs the program can send a prefilled one.
   const q = new URLSearchParams(window.location.search)
-  const platform = q.get('platform')
-  if (platform === 'x' || platform === 'github') data.platform = platform
+  const x = q.get('x')
+  if (x) data.x = parseHandle(x, 'x')
+  const github = q.get('github')
+  if (github) data.github = parseHandle(github, 'github')
+  // Links made before the card could carry both handles: ?handle= with ?platform=.
   const handle = q.get('handle')
   if (handle) {
-    const parsed = parseHandle(handle, data.platform)
-    data.handle = parsed.handle
-    data.platform = parsed.platform
+    const platform: Platform = q.get('platform') === 'github' ? 'github' : 'x'
+    data[platform] = parseHandle(handle, platform)
   }
   const name = q.get('name')
   if (name) data.name = name.slice(0, NAME_MAX)
@@ -143,6 +151,8 @@ function initialData(): CredentialData {
   const backdrop = q.get('backdrop')
   if (backdrop === 'white' || backdrop === 'black') data.backdrop = backdrop
   data.dots = dotSize(q.get('dots')) ?? data.dots
+  const format = q.get('format')
+  if (format === 'post' || format === 'story') data.format = format
   return data
 }
 
@@ -158,12 +168,12 @@ const PASTE_KEYS = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'Ctrl+
 
 export function App() {
   const [data, setData] = useState<CredentialData>(initialData)
-  // What the handle input shows. It differs from data.handle only while a profile URL is being typed.
-  const [handleDraft, setHandleDraft] = useState(data.handle)
+  // What each handle input shows. It differs from the stored handle only while a profile address is being typed.
+  const [drafts, setDrafts] = useState<Record<Platform, string>>({ x: data.x, github: data.github })
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [crop, setCrop] = useState<Crop>(DEFAULT_CROP)
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const [handleError, setHandleError] = useState<string | null>(null)
+  const [githubError, setGithubError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
   const [status, setStatus] = useState<Status | null>(null)
   const [busy, setBusy] = useState<Action | null>(null)
@@ -173,7 +183,8 @@ export function App() {
   const fileInput = useRef<HTMLInputElement>(null)
 
   const nativeShare = useMemo(() => canShareFile() && window.matchMedia('(pointer: coarse)').matches, [])
-  const ready = data.name.trim().length > 0 && data.handle.length > 0
+  const handles = handlesOf(data)
+  const ready = data.name.trim().length > 0 && handles.length > 0
 
   const options = useMemo<RenderOptions>(
     () => ({ data, photo, crop, placeholders: !ready }),
@@ -254,44 +265,42 @@ export function App() {
 
   /* ----- handle ----- */
 
-  const onHandle = (raw: string) => {
-    setHandleError(null)
-    const parsed = parseHandle(raw, data.platform)
+  const onHandle = (platform: Platform, raw: string) => {
+    if (platform === 'github') setGithubError(null)
+    const handle = parseHandle(raw, platform)
     // An address stays in the field as typed, so it can be finished or corrected;
     // the card already shows the handle inside it. It tidies up on blur.
-    setHandleDraft(ADDRESS.test(raw) ? raw : parsed.handle)
-    setData((d) => ({ ...d, handle: parsed.handle, platform: parsed.handle ? parsed.platform : d.platform }))
+    setDrafts((d) => ({ ...d, [platform]: ADDRESS.test(raw) ? raw : handle }))
+    update(platform, handle)
   }
 
-  const onPlatform = (platform: Platform) => {
-    setHandleError(null)
-    const handle = parseHandle(data.handle, platform).handle
-    setHandleDraft(handle)
-    setData((d) => ({ ...d, platform, handle }))
+  const tidyHandle = (platform: Platform) => {
+    if (data[platform]) setDrafts((d) => ({ ...d, [platform]: data[platform] }))
   }
 
   const importFromGitHub = async () => {
-    if (!isValidGitHubHandle(data.handle)) {
-      setHandleError(`@${data.handle} is not a GitHub username. They use only letters, numbers and hyphens.`)
+    const handle = data.github
+    if (!isValidGitHubHandle(handle)) {
+      setGithubError(`@${handle} is not a GitHub username. They use only letters, numbers and hyphens.`)
       return
     }
     setImporting(true)
-    setHandleError(null)
+    setGithubError(null)
     try {
-      const profile = await fetchGitHubProfile(data.handle)
+      const profile = await fetchGitHubProfile(handle)
       acceptPhoto(await photoFromUrl(profile.avatarUrl))
-      setHandleDraft(profile.login)
+      setDrafts((d) => ({ ...d, github: profile.login }))
       setData((d) => ({
         ...d,
-        handle: profile.login,
+        github: profile.login,
         name: d.name.trim() ? d.name : (profile.name ?? '').slice(0, NAME_MAX),
         city: d.city.trim() ? d.city : (profile.location ?? '').slice(0, CITY_MAX),
       }))
     } catch (err) {
       const kind = err instanceof GitHubLookupError ? err.kind : 'network'
-      setHandleError(
+      setGithubError(
         kind === 'not-found'
-          ? `No GitHub user named @${data.handle}.`
+          ? `No GitHub user named @${handle}.`
           : kind === 'rate-limited'
             ? 'GitHub is limiting requests right now. Add your photo by hand.'
             : 'Could not reach GitHub. Check your connection and try again.',
@@ -303,7 +312,9 @@ export function App() {
 
   /* ----- export ----- */
 
-  const filename = `capy-ambassador-${data.handle.toLowerCase() || 'credential'}.png`
+  const slug = (handles[0]?.handle ?? 'credential').toLowerCase()
+  const filename = `capy-ambassador-${slug}${data.format === 'story' ? '-story' : ''}.png`
+  const size = exportSize(data.format)
   const shareText = "I'm a Capy Ambassador."
 
   // One PNG per render state, encoded ahead of the click so share and copy stay inside the gesture.
@@ -385,14 +396,14 @@ export function App() {
 
   const onCardOnly = () =>
     run('download', async () => {
-      const name = filename.replace('.png', '-card.png')
+      const name = `capy-ambassador-${slug}-card.png`
       downloadBlob(await canvasToPng(renderCardOnly(options)), name)
       setStatus({ kind: 'ok', text: `Saved ${name}.` })
     })
 
-  const label = `Capy Ambassador credential${data.name.trim() ? ` for ${data.name.trim()}` : ''}${
-    data.handle ? `, @${data.handle} on ${data.platform === 'x' ? 'X' : 'GitHub'}` : ''
-  }`
+  const label = `Capy Ambassador credential${data.name.trim() ? ` for ${data.name.trim()}` : ''}${handles
+    .map((h) => `, @${h.handle} on ${h.platform === 'x' ? 'X' : 'GitHub'}`)
+    .join('')}`
 
   const spinner = <SpinnerIcon className="btn__icon spin" />
 
@@ -450,26 +461,34 @@ export function App() {
               </div>
 
               <div className="editor__section">
-                <h2>Handle</h2>
-                <Segmented legend="Network" value={data.platform} options={PLATFORMS} onChange={onPlatform} />
+                <h2>Handles</h2>
+                <p className="editor__note">Add X, GitHub, or both. Each one you fill in goes on the card.</p>
                 <TextField
-                  label={data.platform === 'x' ? 'X handle' : 'GitHub handle'}
-                  prefix="@"
-                  value={handleDraft}
-                  onChange={onHandle}
-                  onBlur={() => {
-                    if (data.handle) setHandleDraft(data.handle)
-                  }}
+                  label="X handle"
+                  prefix={<XLogo />}
+                  value={drafts.x}
+                  onChange={(v) => onHandle('x', v)}
+                  onBlur={() => tidyHandle('x')}
                   placeholder="handle"
                   autoCapitalize="none"
                   autoCorrect="off"
-                  error={handleError}
                 />
-                {data.platform === 'github' ? (
+                <TextField
+                  label="GitHub handle"
+                  prefix={<GitHubLogo />}
+                  value={drafts.github}
+                  onChange={(v) => onHandle('github', v)}
+                  onBlur={() => tidyHandle('github')}
+                  placeholder="handle"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  error={githubError}
+                />
+                {data.github ? (
                   <div className="field">
                     <Button
                       onClick={importFromGitHub}
-                      disabled={importing || !data.handle}
+                      disabled={importing}
                       icon={importing ? spinner : <GitHubLogo className="btn__icon" />}
                     >
                       {importing ? 'Importing…' : 'Import photo and name'}
@@ -512,9 +531,10 @@ export function App() {
 
             <div className="stage">
               <h2 className="visually-hidden">Preview and export</h2>
-              <div className="preview-slot">
+              <div className="preview-slot" data-format={data.format}>
                 <div
                   className="preview"
+                  data-format={data.format}
                   data-over={dropOver}
                   onDragOver={(e) => {
                     e.preventDefault()
@@ -533,6 +553,20 @@ export function App() {
               </div>
 
               <div className="export">
+                {/* Which shape to export: under the preview on phones, beside the status line on desktop. */}
+                <div className="format">
+                  <span className="field__label">Size</span>
+                  <Segmented
+                    legend="Image size"
+                    value={data.format}
+                    options={FORMATS}
+                    onChange={(format) => {
+                      update('format', format)
+                      // The size line replaces any stale "Saved …" message.
+                      setStatus(null)
+                    }}
+                  />
+                </div>
                 {/* On phones this bar sticks to the bottom edge so export is always one tap away. */}
                 <div className="export__bar">
                   <div
@@ -542,7 +576,7 @@ export function App() {
                     aria-live="polite"
                   >
                     {!ready ? (
-                      <span>Add your name and handle to export.</span>
+                      <span>Add your name and a handle to export.</span>
                     ) : status ? (
                       <>
                         {status.kind === 'ok' ? <CheckIcon /> : null}
@@ -556,7 +590,10 @@ export function App() {
                         </span>
                       </>
                     ) : (
-                      <span>16:9 PNG at 2400 × 1350, sized for X and LinkedIn posts.</span>
+                      <span>
+                        {data.format === 'story' ? '9:16' : '16:9'} PNG at {size.width} × {size.height},{' '}
+                        {FORMAT_NOTE[data.format]}.
+                      </span>
                     )}
                   </div>
                   <Button

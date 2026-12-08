@@ -7,11 +7,25 @@
 import { LOGO_LIGHT, MARK_LIGHT, TILE_GLYPH, type BrandShape } from './brand'
 import type { Photo } from './photo'
 
-export const W = 1600
-export const H = 900
-export const EXPORT_SCALE = 1.5
-
 export type Platform = 'x' | 'github'
+export type Format = 'post' | 'story'
+
+/**
+ * The two export shapes. Geometry is in sheet units and `scale` turns units
+ * into pixels; `card` places the credential on the sheet.
+ */
+export const SHEETS = {
+  /** 2400 x 1350: the wide image X and LinkedIn show uncropped. */
+  post: { w: 1600, h: 900, scale: 1.5, card: { x: 800, y: 450, scale: 1, tilt: -2.5 } },
+  /** 1080 x 1920: an Instagram story. */
+  story: { w: 1080, h: 1920, scale: 1, card: { x: 540, y: 992, scale: 0.84, tilt: -4 } },
+} as const
+
+/** Pixel size of the exported file. */
+export function exportSize(format: Format): { width: number; height: number } {
+  const sheet = SHEETS[format]
+  return { width: Math.round(sheet.w * sheet.scale), height: Math.round(sheet.h * sheet.scale) }
+}
 export type Tone = 'screentone' | 'mono' | 'color'
 export type Backdrop = 'white' | 'black'
 
@@ -20,13 +34,24 @@ export const DOTS = { min: 3, max: 10, step: 0.5, initial: 6 }
 
 export interface CredentialData {
   name: string
-  platform: Platform
-  handle: string
+  /** One handle per network. An empty one is left off the card. */
+  x: string
+  github: string
   city: string
   tone: Tone
   /** Screentone dot spacing, within DOTS. */
   dots: number
   backdrop: Backdrop
+  format: Format
+}
+
+/** The handles the card shows, in the order it shows them. */
+export function handlesOf(data: CredentialData): { platform: Platform; handle: string }[] {
+  const all: { platform: Platform; handle: string }[] = [
+    { platform: 'x', handle: data.x },
+    { platform: 'github', handle: data.github },
+  ]
+  return all.filter((h) => h.handle.length > 0)
 }
 
 /** Focal point (0..1 in image space) and zoom over the cover fit. */
@@ -58,7 +83,7 @@ const PAPER = '#fff'
 const GHOST = '#b0b0b0'
 const TAU = Math.PI * 2
 
-const CARD = { w: 1120, h: 704, r: 34, border: 6, tilt: (-2.5 * Math.PI) / 180, shadow: 16 }
+const CARD = { w: 1120, h: 704, r: 34, border: 6, shadow: 16 }
 /** x of the diagonal gutter at the top and bottom edge of the card. */
 const GUTTER = { top: 468, bottom: 356 }
 const BAND_Y = 524
@@ -194,10 +219,10 @@ function tilePattern(ctx: CanvasRenderingContext2D, scale: number, color: string
   const key = `${scale}:${color}`
   let tile = tileCache.get(key)
   if (!tile) {
-    tile = makeCanvas(tw * scale, th * scale)
+    // Whole pixels, so the tile repeats without a seam at any scale.
+    tile = makeCanvas(Math.max(1, Math.round(tw * scale)), Math.max(1, Math.round(th * scale)))
     const t = tile.getContext('2d')!
-    const k = (tw * scale) / 110
-    t.scale(k, k)
+    t.scale(tile.width / 110, tile.height / 140)
     t.fillStyle = color
     for (const [dx, dy] of [
       [0, 0],
@@ -212,15 +237,15 @@ function tilePattern(ctx: CanvasRenderingContext2D, scale: number, color: string
     tileCache.set(key, tile)
   }
   const pattern = ctx.createPattern(tile, 'repeat')
-  pattern?.setTransform(new DOMMatrix().scale(1 / scale))
+  pattern?.setTransform(new DOMMatrix().scale(tw / tile.width, th / tile.height))
   return pattern
 }
 
 /** Manga focus lines: wedges running in from past the sheet edge toward the centre. */
-function drawFocusLines(ctx: CanvasRenderingContext2D, seed: number, color: string) {
+function drawFocusLines(ctx: CanvasRenderingContext2D, seed: number, color: string, w: number, h: number) {
   const rnd = mulberry32(seed)
-  const cx = W / 2
-  const cy = H / 2
+  const cx = w / 2
+  const cy = h / 2
   const R = Math.hypot(cx, cy) + 60
   const edge = (a: number) => Math.min(Math.abs(cx / Math.cos(a)), Math.abs(cy / Math.sin(a)))
 
@@ -610,9 +635,20 @@ function drawCard(ctx: CanvasRenderingContext2D, opts: RenderOptions, scale: num
     ctx.textBaseline = 'alphabetic'
   }
 
-  const handleBaseline = BAND_Y - 50
+  // One handle sits on a single generous row; two stack, a little smaller.
+  const handles = handlesOf(data)
+  const rows: { platform: Platform; label: string; ghost: boolean }[] = handles.length
+    ? handles.map((h) => ({ platform: h.platform, label: `@${h.handle}`, ghost: false }))
+    : placeholders
+      ? [{ platform: 'x', label: '@handle', ghost: true }]
+      : []
+  const two = rows.length > 1
+  const rowGap = two ? 52 : 0
+  const lastBaseline = BAND_Y - (two ? 40 : 50)
+  const firstBaseline = lastBaseline - rowGap * (rows.length - 1)
+
   const nameTop = logoY + logoH + 34
-  const nameBottom = handleBaseline - 62
+  const nameBottom = (rows.length ? firstBaseline : BAND_Y) - (two ? 54 : 62)
   const nameMid = (nameTop + nameBottom) / 2
   const nameWidth = RIGHT - (gutterX(nameMid - 60) + PAD)
   const hasName = data.name.trim().length > 0
@@ -629,19 +665,24 @@ function drawCard(ctx: CanvasRenderingContext2D, opts: RenderOptions, scale: num
     })
   }
 
-  const hasHandle = data.handle.length > 0
-  if (hasHandle || placeholders) {
-    const color = hasHandle ? INK : GHOST
-    const icon = 34
-    const hx = gutterX(handleBaseline - 14) + PAD
-    if (data.platform === 'x') drawIcon(ctx, X_ICON, 24, hx, handleBaseline - 29, icon, color)
-    else drawIcon(ctx, GITHUB_ICON, 16, hx, handleBaseline - 30, icon, color)
-    const textX = hx + icon + 14
-    const label = `@${hasHandle ? data.handle : 'handle'}`
-    const size = fitSize(ctx, [label], MONO, 500, 0, 38, 24, RIGHT - textX) ?? 24
-    setFont(ctx, MONO, size, 500)
+  const icon = two ? 30 : 34
+  // Each row starts on the diagonal, so a pair steps along the gutter.
+  const placed = rows.map((row, i) => {
+    const baseline = firstBaseline + rowGap * i
+    const hx = gutterX(baseline - 14) + PAD
+    return { ...row, baseline, hx, textX: hx + icon + 14 }
+  })
+  // A pair is set at one size: the largest that fits the longer handle.
+  const handleSize = Math.min(
+    ...placed.map((row) => fitSize(ctx, [row.label], MONO, 500, 0, two ? 33 : 38, 22, RIGHT - row.textX) ?? 22),
+  )
+  for (const row of placed) {
+    const color = row.ghost ? GHOST : INK
+    if (row.platform === 'x') drawIcon(ctx, X_ICON, 24, row.hx, row.baseline - icon * 0.85, icon, color)
+    else drawIcon(ctx, GITHUB_ICON, 16, row.hx, row.baseline - icon * 0.88, icon, color)
+    setFont(ctx, MONO, handleSize, 500)
     ctx.fillStyle = color
-    ctx.fillText(ellipsize(ctx, label, RIGHT - textX), textX, handleBaseline)
+    ctx.fillText(ellipsize(ctx, row.label, RIGHT - row.textX), row.textX, row.baseline)
   }
 
   // Narration box on the photo panel: where this ambassador is based.
@@ -682,7 +723,7 @@ function drawCard(ctx: CanvasRenderingContext2D, opts: RenderOptions, scale: num
 /* ---------- public API ---------- */
 
 export function focusSeed(data: CredentialData): number {
-  return hashString(`capy:${data.handle.toLowerCase() || 'ambassador'}`)
+  return hashString(`capy:${(data.x || data.github).toLowerCase() || 'ambassador'}`)
 }
 
 function prepare(canvas: HTMLCanvasElement, w: number, h: number): CanvasRenderingContext2D {
@@ -694,31 +735,68 @@ function prepare(canvas: HTMLCanvasElement, w: number, h: number): CanvasRenderi
   return ctx
 }
 
-/** Draws the full 16:9 post: backdrop, focus lines, and the tilted card. */
-export function renderCredential(canvas: HTMLCanvasElement, opts: RenderOptions, scale = EXPORT_SCALE) {
-  const ctx = prepare(canvas, Math.round(W * scale), Math.round(H * scale))
+/**
+ * The story's lettering, set as on Capy's own program art: a Bebas title over
+ * the card and a comic-caps line under it. Each is outlined in the ground
+ * colour, the way manga lettering sits on top of speed lines.
+ */
+function drawStoryLettering(ctx: CanvasRenderingContext2D, ink: string, ground: string) {
+  const mid = SHEETS.story.w / 2
+  ctx.save()
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  ctx.lineJoin = 'round'
+  const letter = (text: string, y: number, outline: number) => {
+    ctx.strokeStyle = ground
+    ctx.lineWidth = outline
+    ctx.strokeText(text, mid, y)
+    ctx.fillStyle = ink
+    ctx.fillText(text, mid, y)
+  }
+  const title = ['CAPY', 'AMBASSADORS']
+  const size = fitSize(ctx, title, DISPLAY, 400, 0, 184, 120, 840) ?? 120
+  setFont(ctx, DISPLAY, size, 400, 0)
+  const top = 286
+  letter(title[0], top + size * 0.7, 26)
+  letter(title[1], top + size * 0.7 + size * 0.86, 26)
+  setFont(ctx, COMIC, 46, 700, 0.04)
+  letter('CAPY.AI/AMBASSADORS', 1452, 18)
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
+  ctx.restore()
+}
+
+/** Draws the whole sheet for the chosen format: backdrop, focus lines, lettering and the tilted card. */
+export function renderCredential(canvas: HTMLCanvasElement, opts: RenderOptions) {
+  const format = opts.data.format
+  const sheet = SHEETS[format]
+  const { w, h, scale, card } = sheet
+  const ctx = prepare(canvas, Math.round(w * scale), Math.round(h * scale))
   ctx.scale(scale, scale)
   const dark = opts.data.backdrop === 'black'
+  const ink = dark ? PAPER : INK
+  const ground = dark ? INK : PAPER
 
-  ctx.fillStyle = dark ? INK : PAPER
-  ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = ground
+  ctx.fillRect(0, 0, w, h)
   if (dark) {
     const tile = tilePattern(ctx, scale, PAPER)
     if (tile) {
       ctx.save()
       ctx.globalAlpha = 0.1
       ctx.fillStyle = tile
-      ctx.fillRect(0, 0, W, H)
+      ctx.fillRect(0, 0, w, h)
       ctx.restore()
     }
   }
-  drawFocusLines(ctx, opts.seed ?? focusSeed(opts.data), dark ? PAPER : INK)
+  drawFocusLines(ctx, opts.seed ?? focusSeed(opts.data), ink, w, h)
+  if (format === 'story') drawStoryLettering(ctx, ink, ground)
 
   ctx.save()
-  ctx.translate(W / 2, H / 2)
-  ctx.rotate(CARD.tilt)
+  ctx.translate(card.x, card.y)
+  ctx.rotate((card.tilt * Math.PI) / 180)
+  ctx.scale(card.scale, card.scale)
   ctx.translate(-CARD.w / 2, -CARD.h / 2)
-  drawCard(ctx, opts, scale, dark ? '#888' : INK)
+  drawCard(ctx, opts, scale * card.scale, dark ? '#888' : INK)
   ctx.restore()
 }
 
@@ -747,6 +825,6 @@ export async function ensureFonts(): Promise<void> {
   await Promise.all([
     document.fonts.load('400 96px "Bebas Neue"', 'AMBASSADOR'),
     document.fonts.load('500 32px "DM Mono"', '@handle capy.ai 0123456789'),
-    document.fonts.load('700 26px "Comic Neue"', 'CITY'),
+    document.fonts.load('700 26px "Comic Neue"', 'CITY CAPY.AI/AMBASSADORS'),
   ]).catch(() => undefined)
 }

@@ -67,7 +67,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'on
   optional?: boolean
   value: string
   onChange: (value: string) => void
-  prefix?: string
+  prefix?: ReactNode
   hint?: ReactNode
   error?: ReactNode
 }
