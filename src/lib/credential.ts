@@ -18,7 +18,7 @@ export const SHEETS = {
   /** 2400 x 1350: the wide image X and LinkedIn show uncropped. */
   post: { w: 1600, h: 900, scale: 1.5, card: { x: 800, y: 450, scale: 1, tilt: -2.5 } },
   /** 1080 x 1920: an Instagram story. */
-  story: { w: 1080, h: 1920, scale: 1, card: { x: 540, y: 992, scale: 0.84, tilt: -4 } },
+  story: { w: 1080, h: 1920, scale: 1, card: { x: 540, y: 1082, scale: 0.84, tilt: -4 } },
 } as const
 
 /** Pixel size of the exported file. */
@@ -737,8 +737,8 @@ function prepare(canvas: HTMLCanvasElement, w: number, h: number): CanvasRenderi
 
 /**
  * The story's lettering, set as on Capy's own program art: a Bebas title over
- * the card and a comic-caps line under it. Each is outlined in the ground
- * colour, the way manga lettering sits on top of speed lines.
+ * the card, outlined in the ground colour the way manga lettering sits on top
+ * of speed lines.
  */
 function drawStoryLettering(ctx: CanvasRenderingContext2D, ink: string, ground: string) {
   const mid = SHEETS.story.w / 2
@@ -756,12 +756,9 @@ function drawStoryLettering(ctx: CanvasRenderingContext2D, ink: string, ground: 
   const title = ['CAPY', 'AMBASSADORS']
   const size = fitSize(ctx, title, DISPLAY, 400, 0, 184, 120, 840) ?? 120
   setFont(ctx, DISPLAY, size, 400, 0)
-  const top = 286
+  const top = 376
   letter(title[0], top + size * 0.7, 26)
   letter(title[1], top + size * 0.7 + size * 0.86, 26)
-  setFont(ctx, COMIC, 46, 700, 0.04)
-  letter('CAPY.AI/AMBASSADORS', 1452, 18)
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px'
   ctx.restore()
 }
 
@@ -825,6 +822,6 @@ export async function ensureFonts(): Promise<void> {
   await Promise.all([
     document.fonts.load('400 96px "Bebas Neue"', 'AMBASSADOR'),
     document.fonts.load('500 32px "DM Mono"', '@handle capy.ai 0123456789'),
-    document.fonts.load('700 26px "Comic Neue"', 'CITY CAPY.AI/AMBASSADORS'),
+    document.fonts.load('700 26px "Comic Neue"', 'CITY'),
   ]).catch(() => undefined)
 }
