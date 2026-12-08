@@ -1,0 +1,1080 @@
+/* Tokens and component rules follow capy.ai: white ground, black ink,
+   2px square frames, 8px controls with a hard bottom-left ink shadow. */
+
+:root {
+  --black: #000;
+  --white: #fff;
+  --black-50: #f6f6f6;
+  --black-100: #e7e7e7;
+  --black-200: #d1d1d1;
+  --black-300: #b0b0b0;
+  --black-400: #888;
+  --black-500: #6d6d6d;
+  --black-700: #4f4f4f;
+  --black-900: #3d3d3d;
+  --blue-200: #d4e0fe;
+  --blue-300: #7699fb;
+  --blue-600: #2a44af;
+  /* capy.ai's --color-orange-dark, the border of its invalid inputs. Error text
+     uses it too: Capy's brighter #ff4512 is too light for small text on white. */
+  --error: #ac3300;
+  --gray-400: #99a1af;
+
+  --font-heading: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, Menlo, Consolas, 'Courier New', monospace;
+  --font-comic: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+
+  --header-height: 4rem;
+  --gutter: 1.25rem;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-thumb: cubic-bezier(0.23, 1, 0.32, 1);
+  --ink: -0.125rem 0.125rem 0 0 var(--black);
+
+  color-scheme: light;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2.5rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--black) var(--white);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  color: var(--black);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--black);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+::selection {
+  background: var(--blue-200);
+  color: var(--black);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* Capy trims heading line boxes so caps sit tight to whatever is above and below. */
+h1::before,
+h1::after,
+h2::before,
+h2::after {
+  content: '';
+  display: table;
+}
+h1::before,
+h2::before {
+  margin-bottom: -0.06em;
+}
+h1::after,
+h2::after {
+  margin-top: -0.17em;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.wide {
+  max-width: 82rem;
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.link {
+  color: var(--blue-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgb(42 68 175 / 0.3);
+  transition: text-decoration-color 150ms var(--ease-out);
+}
+.link:hover {
+  text-decoration-color: var(--blue-600);
+}
+.link:focus-visible,
+.text-button:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.text-button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--black-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--black-200);
+  transition:
+    color 150ms var(--ease-out),
+    text-decoration-color 150ms var(--ease-out);
+}
+.text-button:not(:disabled):hover {
+  color: var(--black);
+  text-decoration-color: var(--black);
+}
+.text-button:disabled {
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* ---------- header ---------- */
+
+.site-header {
+  z-index: 50;
+  width: 100%;
+  background: var(--black);
+  border-bottom: 1px solid var(--black-700);
+}
+@media (min-width: 64rem) {
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+}
+.site-header__inner {
+  display: flex;
+  height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.nav-link {
+  display: none;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--white);
+  transition: color 150ms var(--ease-out);
+}
+.nav-link:hover {
+  color: rgb(255 255 255 / 0.7);
+}
+.nav-link:focus-visible,
+.logo-link:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+@media (min-width: 40rem) {
+  .nav-link {
+    display: block;
+  }
+}
+
+.logo-link {
+  display: block;
+  line-height: 0;
+}
+.logo-link svg {
+  display: block;
+  height: 2rem;
+  width: auto;
+}
+@media (min-width: 71.25rem) {
+  .logo-link svg {
+    height: 2.25rem;
+  }
+}
+
+/* Capy's logo runs through five more faces on hover, a quarter second each. */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-link:hover [data-name='capy-logo-2'] {
+    animation: capy-face-2 1.5s linear 1;
+  }
+  .logo-link:hover [data-name='capy-logo-3'] {
+    animation: capy-face-3 1.5s linear 1;
+  }
+  .logo-link:hover [data-name='capy-logo-4'] {
+    animation: capy-face-4 1.5s linear 1;
+  }
+  .logo-link:hover [data-name='capy-logo-5'] {
+    animation: capy-face-5 1.5s linear 1;
+  }
+  .logo-link:hover [data-name='capy-logo-6'] {
+    animation: capy-face-6 1.5s linear 1;
+  }
+}
+@keyframes capy-face-2 {
+  0%, 16.6% { opacity: 0; }
+  16.7%, 33.3% { opacity: 1; }
+  33.4%, 100% { opacity: 0; }
+}
+@keyframes capy-face-3 {
+  0%, 33.3% { opacity: 0; }
+  33.4%, 50% { opacity: 1; }
+  50.1%, 100% { opacity: 0; }
+}
+@keyframes capy-face-4 {
+  0%, 50% { opacity: 0; }
+  50.1%, 66.6% { opacity: 1; }
+  66.7%, 100% { opacity: 0; }
+}
+@keyframes capy-face-5 {
+  0%, 66.6% { opacity: 0; }
+  66.7%, 83.3% { opacity: 1; }
+  83.4%, 100% { opacity: 0; }
+}
+@keyframes capy-face-6 {
+  0%, 83.3% { opacity: 0; }
+  83.4%, 99.9% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0.5rem 0.75rem calc(0.5rem + 1px);
+  border: 1px solid var(--black);
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  translate: 1px -1px;
+  transform-origin: bottom;
+  transition:
+    scale 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    translate 150ms var(--ease-out);
+}
+/* Keeps the hit area still while the button presses into the page. */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: -0.125rem;
+  translate: -1px 1px;
+  transition: translate 150ms var(--ease-out);
+}
+.btn--primary {
+  background: var(--black);
+  color: var(--white);
+  box-shadow: -0.125rem 0.125rem 0 0 var(--black-400);
+}
+.btn--secondary {
+  background: var(--white);
+  color: var(--black);
+  box-shadow: -0.125rem 0.125rem 0 0 var(--black);
+}
+.btn--inverse {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--black);
+  box-shadow: -0.125rem 0.125rem 0 0 var(--black-400);
+}
+.btn:not(:disabled):hover {
+  translate: 0 0;
+}
+.btn:not(:disabled):hover::before {
+  translate: 0 0;
+}
+.btn--primary:not(:disabled):hover,
+.btn--inverse:not(:disabled):hover {
+  box-shadow: 0 0 0 0 var(--black-400);
+}
+.btn--secondary:not(:disabled):hover {
+  box-shadow: 0 0 0 0 var(--black);
+  background: var(--black-50);
+}
+.btn--primary:not(:disabled):hover {
+  background: var(--black-900);
+}
+.btn--inverse:not(:disabled):hover {
+  background: var(--black-50);
+}
+.btn:not(:disabled):active {
+  scale: 0.98;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
+}
+.btn--inverse:focus-visible {
+  outline-color: var(--white);
+}
+.btn--small {
+  height: 2rem;
+  padding-block: 0.25rem calc(0.25rem + 1px);
+  font-size: 0.875rem;
+}
+.btn__icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: -0.125rem;
+}
+
+/* Capy's three-stroke burst, shown for a beat when an export lands. */
+.burst {
+  position: absolute;
+  top: -1.5rem;
+  right: -1.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  pointer-events: none;
+  opacity: 0;
+}
+.btn[data-burst='true'] .burst {
+  animation: burst 700ms var(--ease-thumb) 1;
+}
+@keyframes burst {
+  0% { opacity: 0; scale: 0.5; translate: -0.25rem 0.25rem; }
+  25% { opacity: 1; scale: 1; translate: 0 0; }
+  70% { opacity: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn[data-burst='true'] .burst {
+    animation-timing-function: step-end;
+  }
+}
+
+/* ---------- intro ---------- */
+
+main {
+  position: relative;
+  flex: 1;
+  padding-bottom: 6.5rem;
+}
+
+.intro {
+  padding-top: 2.75rem;
+  padding-bottom: 2rem;
+}
+.intro h1 {
+  font-size: 2.75rem;
+  line-height: 0.9;
+  letter-spacing: -0.04rem;
+  text-wrap: balance;
+}
+.intro h1 span {
+  color: var(--blue-600);
+}
+.intro p {
+  margin-top: 1.25rem;
+  max-width: 36rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+@media (min-width: 48rem) {
+  .intro {
+    padding-top: 3.25rem;
+  }
+  .intro h1 {
+    font-size: 3.5rem;
+  }
+  .intro p {
+    font-size: 1.125rem;
+  }
+}
+
+/* 7px halftone field fading out of a corner, as on capy.ai sections. */
+.halftone {
+  position: absolute;
+  z-index: -1;
+  width: 18rem;
+  height: 12rem;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--black) 1.1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+.halftone--top-right {
+  top: 0;
+  right: 0;
+  mask-image: linear-gradient(to bottom left, #000 0%, transparent 55%);
+}
+.halftone--bottom-left {
+  bottom: 0;
+  left: 0;
+  mask-image: linear-gradient(to top right, #000 0%, transparent 55%);
+}
+@media (max-width: 47.99rem) {
+  /* Short enough to sit in the intro's top padding, clear of the headline. */
+  .halftone--top-right {
+    width: 9rem;
+    height: 2.5rem;
+  }
+  /* Stays inside main's bottom padding so it never sits under the export copy. */
+  .halftone--bottom-left {
+    width: 9rem;
+    height: 6rem;
+  }
+}
+
+/* ---------- workbench ---------- */
+
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.stage {
+  display: contents;
+}
+/* On phones the preview sticks to the top while the form scrolls. Its bottom
+   margin makes it let go one bar-height early, so the docked export bar at
+   the end of the page never rides up into it; the editor's negative margin
+   takes that space back. */
+.workbench {
+  --bar-reserve: 7.5rem;
+}
+.preview-slot {
+  order: 0;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin-inline: calc(var(--gutter) * -1);
+  margin-bottom: var(--bar-reserve);
+  background: var(--white);
+  border-block: 2px solid var(--black);
+}
+.editor {
+  order: 1;
+  margin-top: calc(var(--bar-reserve) * -1);
+}
+.export {
+  order: 2;
+}
+
+.preview {
+  position: relative;
+  width: min(100%, calc(44vh * 16 / 9));
+  margin-inline: auto;
+  line-height: 0;
+}
+.preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.preview[data-over='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  border: 3px dashed var(--black);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.6);
+}
+
+@media (min-width: 64rem) {
+  /* The second row is the page's bottom margin, moved inside the grid so the
+     sticky stage can travel through it and stay whole while Backdrop is in use. */
+  main {
+    padding-bottom: 0;
+  }
+  .workbench {
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    grid-template-rows: auto 6.5rem;
+    gap: 0 2.5rem;
+    align-items: start;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .editor {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+  }
+  .preview-slot {
+    position: static;
+    margin: 0;
+    border: 2px solid var(--black);
+  }
+  .preview {
+    width: 100%;
+  }
+}
+
+/* The one comic sticker on the page: an empty-state pointer at the photo panel. */
+.sticker {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.75rem;
+  z-index: 2;
+  rotate: -7deg;
+  padding: 0.3125rem 0.5rem;
+  border: 1px solid var(--black);
+  border-radius: 0.125rem;
+  background: var(--blue-300);
+  box-shadow: var(--ink);
+  font-family: var(--font-comic);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--black);
+  cursor: pointer;
+  transition:
+    rotate 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    translate 150ms var(--ease-out);
+}
+.sticker:hover {
+  rotate: -3deg;
+  box-shadow: 0 0 0 0 var(--black);
+  translate: -1px 1px;
+}
+.sticker:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
+}
+@media (min-width: 64rem) {
+  .sticker {
+    top: -0.875rem;
+    left: 1.5rem;
+    font-size: 1rem;
+    padding: 0.375rem 0.625rem;
+  }
+}
+
+/* ---------- editor ---------- */
+
+.editor {
+  border: 2px solid var(--black);
+  background: var(--white);
+}
+.editor__section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 1.25rem;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+.editor__section + .editor__section {
+  border-top: 2px solid var(--black);
+}
+.editor__section h2 {
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.02rem;
+}
+@media (min-width: 48rem) {
+  .editor__section {
+    padding: 1.5rem;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+.field__label {
+  font-size: 0.75rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--black-500);
+}
+.field__hint,
+.field__error {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+.field__hint {
+  color: var(--black-500);
+}
+.field__error {
+  color: var(--error);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 2.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--black);
+  border-radius: 0.5rem;
+  background: var(--white);
+  font-size: 1rem;
+  color: var(--black);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: box-shadow 150ms var(--ease-out);
+}
+.input::placeholder {
+  color: var(--black-500);
+  opacity: 1;
+}
+.input:focus {
+  box-shadow: var(--ink);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.input-wrap {
+  position: relative;
+}
+.input-wrap__prefix {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--black-500);
+  pointer-events: none;
+}
+.input-wrap .input {
+  padding-left: 1.625rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  gap: 0.875rem;
+}
+
+/* Segmented control: pill track, ink shadow, sliding black thumb. */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  padding: 0.25rem;
+  border: 1px solid var(--black);
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: var(--ink);
+}
+.segmented__thumb {
+  position: absolute;
+  inset-block: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem) / var(--count));
+  border-radius: 999px;
+  background: var(--black);
+  transform: translateX(calc(var(--index) * 100%));
+  transition: transform 300ms var(--ease-thumb);
+}
+.segmented__item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  height: 2.25rem;
+  padding-inline: 0.5rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--black);
+  cursor: pointer;
+  user-select: none;
+  transition: color 300ms var(--ease-thumb);
+}
+.segmented__item input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented__item:has(input:checked) {
+  color: var(--white);
+}
+.segmented__item:has(input:focus-visible) {
+  outline: 2px solid var(--black);
+  outline-offset: 3px;
+}
+.segmented__item svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .segmented__thumb,
+  .segmented__item,
+  .btn,
+  .btn::before,
+  .sticker {
+    transition-duration: 1ms;
+  }
+}
+
+/* Photo */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.5rem 1rem;
+  border: 3px dashed var(--black-200);
+  border-radius: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--black-700);
+  transition:
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+.dropzone[data-over='true'] {
+  border-color: var(--black);
+  background: var(--black-50);
+}
+
+.crop {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1.125rem;
+  align-items: start;
+}
+.crop__frame {
+  position: relative;
+  aspect-ratio: 468 / 704;
+  border: 2px solid var(--black);
+  background: var(--black-50);
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+}
+.crop__frame:active {
+  cursor: grabbing;
+}
+.crop__frame:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
+}
+.crop__frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crop__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+}
+.field > .btn {
+  align-self: flex-start;
+}
+.crop__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem 1rem;
+}
+
+.range {
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--black);
+}
+.range::-moz-range-track {
+  height: 2px;
+  background: var(--black);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: calc(-0.5625rem + 1px);
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: -0.09375rem 0.09375rem 0 0 var(--black);
+}
+.range::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: -0.09375rem 0.09375rem 0 0 var(--black);
+}
+.range__ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--black-500);
+}
+.range:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* ---------- export ---------- */
+
+/* Phones: the bar, the social row and the note are separate items in the page
+   grid, and the bar sticks to the bottom edge. Desktop folds them into one row. */
+.export,
+.export__bar,
+.export__social {
+  display: contents;
+}
+.export__bar > *,
+.export__social > *,
+.export__note {
+  order: 2;
+}
+.export__status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.export__status svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.15rem;
+}
+.export__status[data-kind='error'] {
+  color: var(--error);
+}
+.export__status[data-kind='hint'],
+.export__status[data-kind='info'] {
+  color: var(--black-700);
+}
+.export__note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--black-500);
+}
+.export__note .text-button {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 63.99rem) {
+  .export__bar {
+    order: 3;
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 0.75rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 2px solid var(--black);
+  }
+  .export__bar .export__status {
+    grid-column: 1 / -1;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  /* The format line is reference, not feedback: it stays off the sticky bar. */
+  .export__bar .export__status[data-kind='info'] {
+    display: none;
+  }
+  .export__social {
+    order: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  @media (min-width: 30rem) {
+    .export__social {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .export__bar .btn,
+  .export__social .btn {
+    height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .export {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem 1rem;
+  }
+  .export__bar > .btn,
+  .export__social > .btn {
+    order: 0;
+  }
+  .export__status {
+    order: 1;
+    flex-basis: 100%;
+    min-height: 1.3125rem;
+  }
+  .export__note {
+    order: 2;
+    flex-basis: 100%;
+  }
+}
+
+.spin {
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+
+/* ---------- footer ---------- */
+
+.site-footer {
+  position: relative;
+  background: var(--black);
+  color: var(--white);
+}
+/* The ¯(I) brick tile Capy lays over black surfaces at 10%. */
+.site-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('./assets/tile-brick.svg') repeat;
+  background-size: 2.4rem auto;
+  opacity: 0.07;
+}
+.site-footer__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem 3rem;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 3rem var(--gutter);
+}
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 30rem;
+}
+.site-footer__brand img {
+  display: block;
+  height: 2.375rem;
+  width: auto;
+  align-self: flex-start;
+}
+.site-footer__brand p {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--black-200);
+}
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer__links a {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--black-50);
+  text-decoration: none;
+  transition: color 150ms var(--ease-out);
+}
+.site-footer__links a:hover {
+  color: var(--gray-400);
+}
+.site-footer__links a:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+  border-radius: 2px;
+}

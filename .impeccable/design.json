@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: Capy Ambassador credential",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black"
+      },
+      "paper": {
+        "role": "primary",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--white"
+      },
+      "headline-blue": {
+        "role": "secondary",
+        "displayName": "Headline Blue",
+        "tonalRamp": [
+          "#101a45",
+          "#1b2c73",
+          "#2a44af",
+          "#4a69d6",
+          "#7699fb",
+          "#a5bcfc",
+          "#d4e0fe",
+          "#eef3ff"
+        ],
+        "note": "--blue-600. Ramp steps 3, 5 and 7 are the project's own blues; the rest are synthesized."
+      },
+      "sticker-blue": {
+        "role": "secondary",
+        "displayName": "Sticker Blue",
+        "tonalRamp": [
+          "#101a45",
+          "#1b2c73",
+          "#2a44af",
+          "#4a69d6",
+          "#7699fb",
+          "#a5bcfc",
+          "#d4e0fe",
+          "#eef3ff"
+        ],
+        "note": "--blue-300"
+      },
+      "selection-blue": {
+        "role": "secondary",
+        "displayName": "Selection Blue",
+        "tonalRamp": [
+          "#101a45",
+          "#1b2c73",
+          "#2a44af",
+          "#4a69d6",
+          "#7699fb",
+          "#a5bcfc",
+          "#d4e0fe",
+          "#eef3ff"
+        ],
+        "note": "--blue-200"
+      },
+      "error-rust": {
+        "role": "tertiary",
+        "displayName": "Error Rust",
+        "tonalRamp": [
+          "#3a1100",
+          "#6b2000",
+          "#ac3300",
+          "#d4501a",
+          "#ff4512",
+          "#ff8a66",
+          "#ffc3b0",
+          "#ffece5"
+        ],
+        "note": "--error; capy.ai's --color-orange-dark. Ramp synthesized around it and Capy's #ff4512."
+      },
+      "panel-wash": {
+        "role": "neutral",
+        "displayName": "Panel Wash",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-50"
+      },
+      "rule-grey": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-200"
+      },
+      "ghost-grey": {
+        "role": "neutral",
+        "displayName": "Ghost Grey",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-300; used by the canvas renderer for placeholder content."
+      },
+      "shadow-grey": {
+        "role": "neutral",
+        "displayName": "Shadow Grey",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-400"
+      },
+      "label-grey": {
+        "role": "neutral",
+        "displayName": "Label Grey",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-500"
+      },
+      "quiet-ink": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-700"
+      },
+      "pressed-ink": {
+        "role": "neutral",
+        "displayName": "Pressed Ink",
+        "tonalRamp": [
+          "#000",
+          "#3d3d3d",
+          "#4f4f4f",
+          "#6d6d6d",
+          "#888",
+          "#b0b0b0",
+          "#d1d1d1",
+          "#f6f6f6"
+        ],
+        "note": "--black-900"
+      },
+      "footer-hover-grey": {
+        "role": "neutral",
+        "displayName": "Footer Hover Grey",
+        "tonalRamp": [
+          "#1e2939",
+          "#364153",
+          "#4a5565",
+          "#6a7282",
+          "#99a1af",
+          "#d1d5dc",
+          "#e5e7eb",
+          "#f3f4f6"
+        ],
+        "note": "--gray-400; footer link hover only. Ramp synthesized."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The h1 only. 2.75rem below 48rem. Bebas Neue caps with trimmed line box."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Editor section titles and the header nav link."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The one sentence under the h1; 1rem below 48rem, max 36rem wide."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Buttons and input text."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Segmented items, small and text buttons, status lines, dropzone and footer text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase field labels; hints, errors and the export note share the size in sentence case."
+      },
+      "comic": {
+        "displayName": "Comic",
+        "purpose": "The sticker and the city box on the card. Comic Neue 700 stands in for Capy's CC Wild Words."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ink",
+        "value": "-0.125rem 0.125rem 0 0 #000",
+        "purpose": "Secondary buttons, segmented track, sticker, focused input. Token --ink."
+      },
+      {
+        "name": "ink-on-dark",
+        "value": "-0.125rem 0.125rem 0 0 #888",
+        "purpose": "Primary and inverse buttons, where an ink shadow would vanish."
+      },
+      {
+        "name": "thumb-ink",
+        "value": "-0.09375rem 0.09375rem 0 0 #000",
+        "purpose": "Range thumb."
+      },
+      {
+        "name": "card-ink",
+        "value": "canvas: card offset 16 units left and down on a 1600x900 sheet; #000 on white backdrop, #888 on black",
+        "purpose": "The credential card. Number tag and city box use 5 units."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "All 150ms state transitions: button press, input focus shadow, link and dropzone colour. Token --ease-out."
+      },
+      {
+        "name": "ease-thumb",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Segmented thumb slide and the export burst. Token --ease-thumb."
+      },
+      {
+        "name": "press",
+        "value": "150ms",
+        "purpose": "Capy's press: shadow collapses, control moves 1px into its slot; active scales to 0.98."
+      },
+      {
+        "name": "thumb-slide",
+        "value": "300ms",
+        "purpose": "Segmented thumb and item text colour."
+      },
+      {
+        "name": "burst",
+        "value": "700ms, once",
+        "purpose": "Three-stroke burst over a button corner when an export lands; step-end under reduced motion."
+      },
+      {
+        "name": "re-ink",
+        "value": "7 random frames at 65ms, then the handle-seeded pattern (about 520ms)",
+        "purpose": "Focus lines flicker when a photo lands and on export; skipped under reduced motion. Not judged in motion by the review."
+      },
+      {
+        "name": "logo-faces",
+        "value": "1.5s linear, once, five faces at 0.25s each",
+        "purpose": "Capy's header logo on hover; only with prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "spin",
+        "value": "800ms linear infinite",
+        "purpose": "Spinner in a busy button."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 1ms",
+        "purpose": "Buttons, sticker and segmented control under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "export-social-two-up",
+        "value": "30rem"
+      },
+      {
+        "name": "nav-link-visible",
+        "value": "40rem"
+      },
+      {
+        "name": "roomy",
+        "value": "48rem"
+      },
+      {
+        "name": "two-column",
+        "value": "64rem"
+      },
+      {
+        "name": "large-logo",
+        "value": "71.25rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action in a view (Download PNG). Sinks into the page on hover.",
+      "html": "<button class=\"ds-btn-primary\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/></svg>Download PNG</button>",
+      "css": ".ds-btn-primary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.25rem; padding: 0.5rem 0.75rem calc(0.5rem + 1px); border: 1px solid var(--black); border-radius: 0.5rem; background: var(--black); color: var(--white); font-family: var(--font-mono); font-size: 1rem; font-weight: 400; line-height: 1.5; white-space: nowrap; cursor: pointer; translate: 1px -1px; transform-origin: bottom; box-shadow: -0.125rem 0.125rem 0 0 var(--black-400); transition: scale 150ms cubic-bezier(0,0,0.2,1), background-color 150ms cubic-bezier(0,0,0.2,1), box-shadow 150ms cubic-bezier(0,0,0.2,1), translate 150ms cubic-bezier(0,0,0.2,1); } .ds-btn-primary svg { width: 1rem; height: 1rem; flex: none; margin-top: -0.125rem; } .ds-btn-primary:hover { translate: 0 0; box-shadow: 0 0 0 0 var(--black-400); background: var(--black-900); } .ds-btn-primary:active { scale: 0.98; } .ds-btn-primary:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button: paper fill, ink border, ink shadow.",
+      "html": "<button class=\"ds-btn-secondary\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2.5\"/><path d=\"M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9\"/></svg>Copy image</button>",
+      "css": ".ds-btn-secondary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.25rem; padding: 0.5rem 0.75rem calc(0.5rem + 1px); border: 1px solid var(--black); border-radius: 0.5rem; background: var(--white); color: var(--black); font-family: var(--font-mono); font-size: 1rem; font-weight: 400; line-height: 1.5; white-space: nowrap; cursor: pointer; translate: 1px -1px; transform-origin: bottom; box-shadow: -0.125rem 0.125rem 0 0 var(--black); transition: scale 150ms cubic-bezier(0,0,0.2,1), background-color 150ms cubic-bezier(0,0,0.2,1), box-shadow 150ms cubic-bezier(0,0,0.2,1), translate 150ms cubic-bezier(0,0,0.2,1); } .ds-btn-secondary svg { width: 1rem; height: 1rem; flex: none; margin-top: -0.125rem; } .ds-btn-secondary:hover { translate: 0 0; box-shadow: 0 0 0 0 var(--black); background: var(--black-50); } .ds-btn-secondary:active { scale: 0.98; } .ds-btn-secondary:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }"
+    },
+    {
+      "name": "Inverse Button",
+      "kind": "button",
+      "refersTo": "button-inverse",
+      "description": "Paper button for the black header, with a grey shadow so it reads on ink.",
+      "html": "<div class=\"ds-inverse-ground\"><button class=\"ds-btn-inverse\">Apply now</button></div>",
+      "css": ".ds-inverse-ground { background: var(--black); padding: 1rem 1.25rem; display: inline-block; } .ds-btn-inverse { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.25rem; padding: 0.5rem 0.75rem calc(0.5rem + 1px); border: 1px solid var(--white); border-radius: 0.5rem; background: var(--white); color: var(--black); font-family: var(--font-mono); font-size: 1rem; font-weight: 400; line-height: 1.5; white-space: nowrap; cursor: pointer; translate: 1px -1px; transform-origin: bottom; box-shadow: -0.125rem 0.125rem 0 0 var(--black-400); transition: scale 150ms cubic-bezier(0,0,0.2,1), background-color 150ms cubic-bezier(0,0,0.2,1), box-shadow 150ms cubic-bezier(0,0,0.2,1), translate 150ms cubic-bezier(0,0,0.2,1); } .ds-btn-inverse svg { width: 1rem; height: 1rem; flex: none; margin-top: -0.125rem; } .ds-btn-inverse:hover { translate: 0 0; box-shadow: 0 0 0 0 var(--black-400); background: var(--black-50); } .ds-btn-inverse:active { scale: 0.98; } .ds-btn-inverse:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Capy's pill toggle: a radio group with a sliding black thumb, for two or three exclusive choices.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Photo treatment\"><span class=\"ds-seg-thumb\" aria-hidden=\"true\"></span><label class=\"ds-seg-item\"><input type=\"radio\" name=\"ds-tone\" checked>Screentone</label><label class=\"ds-seg-item\"><input type=\"radio\" name=\"ds-tone\">Mono</label><label class=\"ds-seg-item\"><input type=\"radio\" name=\"ds-tone\">Color</label></div>",
+      "css": ".ds-seg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 22rem; max-width: 100%; padding: 0.25rem; border: 1px solid var(--black); border-radius: 999px; background: var(--white); box-shadow: var(--ink); font-family: var(--font-mono); } .ds-seg-thumb { position: absolute; inset-block: 0.25rem; left: 0.25rem; width: calc((100% - 0.5rem) / 3); border-radius: 999px; background: var(--black); transition: transform 300ms cubic-bezier(0.23,1,0.32,1); } .ds-seg:has(.ds-seg-item:nth-of-type(2) input:checked) .ds-seg-thumb { transform: translateX(100%); } .ds-seg:has(.ds-seg-item:nth-of-type(3) input:checked) .ds-seg-thumb { transform: translateX(200%); } .ds-seg-item { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.4375rem; height: 2.25rem; padding-inline: 0.5rem; border-radius: 999px; font-size: 0.875rem; color: var(--black); cursor: pointer; user-select: none; transition: color 300ms cubic-bezier(0.23,1,0.32,1); } .ds-seg-item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .ds-seg-item:has(input:checked) { color: var(--white); } .ds-seg-item:has(input:focus-visible) { outline: 2px solid var(--black); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled mono input with an optional @ prefix; focus throws the ink shadow, errors turn the border and message rust.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-handle\">X handle</label><div class=\"ds-input-wrap\"><span class=\"ds-input-prefix\" aria-hidden=\"true\">@</span><input id=\"ds-handle\" class=\"ds-input ds-input-prefixed\" type=\"text\" placeholder=\"handle\"></div></div><div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-no\">Ambassador number (optional)</label><input id=\"ds-no\" class=\"ds-input\" type=\"text\" value=\"12a\" aria-invalid=\"true\"><p class=\"ds-field-error\">Use digits only.</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.3125rem; width: 22rem; max-width: 100%; font-family: var(--font-mono); } .ds-field + .ds-field { margin-top: 1.125rem; } .ds-field-label { font-size: 0.75rem; line-height: 1; text-transform: uppercase; color: var(--black-500); } .ds-field-error { margin: 0; font-size: 0.75rem; line-height: 1.3; color: var(--error); } .ds-input { width: 100%; height: 2.5rem; padding-inline: 0.75rem; border: 1px solid var(--black); border-radius: 0.5rem; background: var(--white); font: inherit; font-size: 1rem; color: var(--black); outline: 2px solid transparent; outline-offset: 2px; transition: box-shadow 150ms cubic-bezier(0,0,0.2,1); } .ds-input::placeholder { color: var(--black-500); opacity: 1; } .ds-input:focus { box-shadow: var(--ink); } .ds-input[aria-invalid='true'] { border-color: var(--error); } .ds-input-wrap { position: relative; } .ds-input-prefix { position: absolute; left: 0.75rem; top: 50%; translate: 0 -50%; color: var(--black-500); pointer-events: none; } .ds-input-prefixed { padding-left: 1.625rem; }"
+    },
+    {
+      "name": "Sticker",
+      "kind": "chip",
+      "refersTo": "sticker",
+      "description": "The one comic sticker: an empty-state pointer on the preview that opens the file picker.",
+      "html": "<button class=\"ds-sticker\">Your face here</button>",
+      "css": ".ds-sticker { rotate: -7deg; margin: 0.75rem; padding: 0.375rem 0.625rem; border: 1px solid var(--black); border-radius: 0.125rem; background: var(--blue-300); box-shadow: var(--ink); font-family: var(--font-comic); font-weight: 700; font-size: 0.9375rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--black); cursor: pointer; transition: rotate 150ms cubic-bezier(0,0,0.2,1), box-shadow 150ms cubic-bezier(0,0,0.2,1), translate 150ms cubic-bezier(0,0,0.2,1); } .ds-sticker:hover { rotate: -3deg; box-shadow: 0 0 0 0 var(--black); translate: -1px 1px; } .ds-sticker:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }"
+    },
+    {
+      "name": "Dropzone",
+      "kind": "custom",
+      "refersTo": "dropzone",
+      "description": "Dashed photo target holding a secondary button; border turns ink while a file is over it.",
+      "html": "<div class=\"ds-dropzone\"><p>Drop a photo here, or paste one.</p><button class=\"ds-dropzone-btn\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15.5v-11M7.5 9 12 4.5 16.5 9M5 19.5h14\"/></svg>Choose photo</button></div>",
+      "css": ".ds-dropzone { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; width: 22rem; max-width: 100%; padding: 1.5rem 1rem; border: 3px dashed var(--black-200); border-radius: 1rem; text-align: center; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.4; color: var(--black-700); transition: border-color 150ms cubic-bezier(0,0,0.2,1), background-color 150ms cubic-bezier(0,0,0.2,1); } .ds-dropzone p { margin: 0; } .ds-dropzone:hover { border-color: var(--black); background: var(--black-50); } .ds-dropzone-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 2.25rem; padding: 0.5rem 0.75rem calc(0.5rem + 1px); border: 1px solid var(--black); border-radius: 0.5rem; background: var(--white); color: var(--black); font-family: var(--font-mono); font-size: 1rem; font-weight: 400; line-height: 1.5; white-space: nowrap; cursor: pointer; translate: 1px -1px; transform-origin: bottom; box-shadow: -0.125rem 0.125rem 0 0 var(--black); transition: scale 150ms cubic-bezier(0,0,0.2,1), background-color 150ms cubic-bezier(0,0,0.2,1), box-shadow 150ms cubic-bezier(0,0,0.2,1), translate 150ms cubic-bezier(0,0,0.2,1); } .ds-dropzone-btn svg { width: 1rem; height: 1rem; flex: none; margin-top: -0.125rem; } .ds-dropzone-btn:hover { translate: 0 0; box-shadow: 0 0 0 0 var(--black); background: var(--black-50); } .ds-dropzone-btn:active { scale: 0.98; } .ds-dropzone-btn:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }"
+    },
+    {
+      "name": "Editor Section",
+      "kind": "card",
+      "refersTo": "editor-section",
+      "description": "Square 2px ink frame split by 2px rules; each section opens with a Bebas Neue heading. Shown with the range control.",
+      "html": "<div class=\"ds-editor\"><div class=\"ds-editor-section\"><h2>Photo</h2><label class=\"ds-editor-label\" for=\"ds-zoom\">Zoom</label><input id=\"ds-zoom\" class=\"ds-range\" type=\"range\" min=\"1\" max=\"3\" step=\"0.01\" value=\"1.4\"></div><div class=\"ds-editor-section\"><h2>Backdrop</h2></div></div>",
+      "css": ".ds-editor { width: 22rem; max-width: 100%; border: 2px solid var(--black); background: var(--white); font-family: var(--font-mono); } .ds-editor-section { display: flex; flex-direction: column; gap: 1.125rem; padding: 1.5rem; } .ds-editor-section + .ds-editor-section { border-top: 2px solid var(--black); } .ds-editor-section h2 { margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: 1.5rem; line-height: 1; letter-spacing: -0.02rem; text-transform: uppercase; } .ds-editor-label { font-size: 0.75rem; line-height: 1; text-transform: uppercase; color: var(--black-500); margin-bottom: -0.8125rem; } .ds-range { appearance: none; width: 100%; height: 1.5rem; margin: 0; background: transparent; cursor: pointer; } .ds-range::-webkit-slider-runnable-track { height: 2px; background: var(--black); } .ds-range::-moz-range-track { height: 2px; background: var(--black); } .ds-range::-webkit-slider-thumb { appearance: none; width: 1.125rem; height: 1.125rem; margin-top: calc(-0.5625rem + 1px); border: 2px solid var(--black); border-radius: 50%; background: var(--white); box-shadow: -0.09375rem 0.09375rem 0 0 var(--black); } .ds-range::-moz-range-thumb { width: 0.875rem; height: 0.875rem; border: 2px solid var(--black); border-radius: 50%; background: var(--white); box-shadow: -0.09375rem 0.09375rem 0 0 var(--black); } .ds-range:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; border-radius: 0.25rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Inked Page",
+    "overview": "This system is capy.ai as built, borrowed for one job: a credential that looks like it came from Capy. Everything is black ink on white paper. Frames are square and 2px thick, controls are 8px-cornered with a hard ink shadow thrown down and to the left, headings are Bebas Neue caps, and everything else is monospace. The page around the credential is a plain two-column editor; the credential itself is a three-panel manga page (photo, name, title band) thrown at a slight tilt onto radial focus lines.\n\nThe credential is the product and the editor stays out of its way. The preview is not a mock of the export: one canvas routine draws both, at 2400 x 1350, and nothing is uploaded. Texture comes from print devices, not from colour: halftone dots fading out of page corners, a screentone that turns the photo into dots, Capy's brick tile laid faintly over black surfaces.\n\nThe name \"The Inked Page\" and the colour names below were assigned when this record was written from the build; the owner has not confirmed them and may rename them freely. The values are what shipped.\n\n**Provenance.** The visual world was pinned by the owner to capy.ai. Copied verbatim from Capy: the logo and mark paths (official brand kit), the animated header logo, the favicon, the brick tile, and the icons Check, Close, Reset, Spinner, X, LinkedIn and Burst. Drawn for this project in the same grammar (24 grid, 2px round stroke): Download, Upload, Copy, Share. The GitHub mark is GitHub's. Three departures from capy.ai are declared: input placeholders are darker than Capy's for contrast, the workbench may grow wider than Capy's 70.25rem content width so the preview is large, and Capy's mascot illustrations are not used.",
+    "keyCharacteristics": [
+      "Pure black on pure white, with greys only for quiet text, ghosts and rules.",
+      "2px square frames for structure; 8px corners and a hard bottom-left ink shadow for anything pressable.",
+      "Bebas Neue caps for headings and the card; DM Mono for everything read or typed.",
+      "Print texture instead of colour: halftone corners, photo screentone, brick tile on black.",
+      "Blue is rationed to three roles and never carries structure.",
+      "One canvas routine draws the preview and the file."
+    ],
+    "rules": [
+      {
+        "name": "The Three Blues Rule",
+        "body": "Blue has three jobs: the emphasised h1 word and links, the sticker fill, the text selection. It never fills a button, draws a border, or marks a state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Needs Paper Rule",
+        "body": "A hard shadow must be visible against its ground. On paper it is ink; on ink, or under an ink-filled control, it is Shadow Grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Photo Is The Only Colour Rule",
+        "body": "The interface and the card are black and white. The single exception is the person's own photo when they choose the Color treatment.",
+        "section": "colors"
+      },
+      {
+        "name": "The Trimmed Caps Rule",
+        "body": "Headings trim their line box (-0.06em above, -0.17em below) so the caps sit tight against whatever is above and below, as on capy.ai. Space headings from the cap edges, not from a loose line box.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Reads, Bebas Shouts Rule",
+        "body": "Anything a person reads as a sentence or types is DM Mono. Bebas Neue is for headings and for the card's name and title. Comic Neue is lettering on the art, never interface text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bottom-Left Rule",
+        "body": "Every shadow is hard, unblurred and falls down and to the left. One light, one direction, on the page and on the card.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Press Into The Page Rule",
+        "body": "Hover removes the shadow and moves the control into its place (150ms, `cubic-bezier(0, 0, 0.2, 1)`); it never lifts, glows or grows. An invisible pad keeps the hit area still while the control moves.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the interface to ink (`#000`) on paper (`#fff`) with the grey ramp for quiet text, ghosts and rules.",
+      "Do give every pressable control 8px corners, a 1px ink border and the hard bottom-left shadow (`-0.125rem 0.125rem 0 0`), and make hover press it into the page.",
+      "Do build structure from square 2px ink frames and rules.",
+      "Do use Shadow Grey (`#888`) for the shadow wherever an ink shadow would disappear.",
+      "Do set headings in Bebas Neue caps with trimmed line boxes, and everything read or typed in DM Mono.",
+      "Do use Label Grey (`#6d6d6d`) as the lightest text on paper, placeholders included.",
+      "Do draw the preview and the exported file with the same canvas routine, at export resolution.",
+      "Do take the Capy logo, mark and brick tile from the brand kit paths as they are, and draw any new icon on the 24 grid with a 2px round stroke.",
+      "Do honour reduced motion: the re-ink and the logo faces are skipped, transitions collapse to 1ms."
+    ],
+    "donts": [
+      "Don't use blue outside its three roles: the emphasised h1 word and links (`#2a44af`), the sticker fill (`#7699fb`), the text selection (`#d4e0fe`).",
+      "Don't blur a shadow or throw one in any direction but down and to the left.",
+      "Don't set small text in Capy's `#ff4512`; errors use `#ac3300`.",
+      "Don't set placeholders in Capy's `#888`.",
+      "Don't add a second comic sticker; the page has one, and it leaves once a photo is in.",
+      "Don't rebuild the credential in HTML and CSS for the preview; what is on screen must be what is downloaded.",
+      "Don't ship ABC Social Mono or CC Wild Words; they are commercial and were not licensed for this project.",
+      "Don't redraw or restyle the Capy logo, and don't imitate Capy's mascot illustrations.",
+      "Don't upload the photo or send it anywhere; it is processed in the browser."
+    ]
+  }
+}
