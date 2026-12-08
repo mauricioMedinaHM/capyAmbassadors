@@ -62,22 +62,41 @@ const BACKDROPS: { value: Backdrop; label: string }[] = [
   { value: 'black', label: 'Black' },
 ]
 
-const PROFILE_URL = /^(?:https?:\/\/)?(?:www\.)?(x\.com|twitter\.com|github\.com)\/(.*)$/i
+const HANDLE_MAX: Record<Platform, number> = { x: 15, github: 39 }
+/** A slash or a colon marks a profile address; a dot alone is part of a handle. */
+const ADDRESS = /[/:]/
+const SCHEME = /^[a-z][a-z0-9+.-]*:\/*/i
+const DOMAIN = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|ai|dev|co|me|app|social|xyz)$/
 
-/** Accepts "@you", "you", or a profile URL, and switches network when the URL names one. */
+/**
+ * Accepts "@you", "you", or a profile address, and switches network when the
+ * address names one. Dots, hyphens and underscores are all kept: the card
+ * shows the nickname as the person writes it.
+ */
 function parseHandle(raw: string, current: Platform): { handle: string; platform: Platform } {
   let value = raw.trim()
   let platform = current
-  const url = value.match(PROFILE_URL)
-  if (url) {
-    platform = url[1].toLowerCase() === 'github.com' ? 'github' : 'x'
-    value = url[2]
+  if (ADDRESS.test(value)) {
+    const hasScheme = SCHEME.test(value)
+    const rest = value.replace(SCHEME, '')
+    const slash = rest.indexOf('/')
+    const head = slash < 0 ? rest : rest.slice(0, slash)
+    const host = head.replace(/^(?:www|mobile|m)\./i, '').toLowerCase()
+    if (hasScheme || DOMAIN.test(host)) {
+      if (host === 'github.com') platform = 'github'
+      else if (host === 'x.com' || host === 'twitter.com') platform = 'x'
+      // The handle is the first thing after the site; until it is typed there is none.
+      value = slash < 0 ? '' : rest.slice(slash + 1)
+    } else {
+      // "you/anything": a handle with something trailing it.
+      value = head
+    }
   }
-  value = value.replace(/^@+/, '').split(/[/?#\s]/)[0]
-  const handle =
-    platform === 'x'
-      ? value.replace(/[^A-Za-z0-9_]/g, '').slice(0, 15)
-      : value.replace(/[^A-Za-z0-9-]/g, '').slice(0, 39)
+  const handle = value
+    .replace(/^@+/, '')
+    .split(/[/?#\s]/)[0]
+    .replace(/[^A-Za-z0-9._-]/g, '')
+    .slice(0, HANDLE_MAX[platform])
   return { handle, platform }
 }
 
@@ -110,7 +129,11 @@ function initialData(): CredentialData {
   const platform = q.get('platform')
   if (platform === 'x' || platform === 'github') data.platform = platform
   const handle = q.get('handle')
-  if (handle) Object.assign(data, parseHandle(handle, data.platform))
+  if (handle) {
+    const parsed = parseHandle(handle, data.platform)
+    data.handle = parsed.handle
+    data.platform = parsed.platform
+  }
   const name = q.get('name')
   if (name) data.name = name.slice(0, NAME_MAX)
   const city = q.get('city')
@@ -233,16 +256,11 @@ export function App() {
 
   const onHandle = (raw: string) => {
     setHandleError(null)
-    // Let a profile URL be typed out; it collapses to the handle once the path starts.
-    const url = raw.trim().match(PROFILE_URL)
-    if (/[/:.]/.test(raw) && !url?.[2]) {
-      setHandleDraft(raw)
-      setData((d) => ({ ...d, handle: '' }))
-      return
-    }
     const parsed = parseHandle(raw, data.platform)
-    setHandleDraft(parsed.handle)
-    setData((d) => ({ ...d, ...parsed }))
+    // An address stays in the field as typed, so it can be finished or corrected;
+    // the card already shows the handle inside it. It tidies up on blur.
+    setHandleDraft(ADDRESS.test(raw) ? raw : parsed.handle)
+    setData((d) => ({ ...d, handle: parsed.handle, platform: parsed.handle ? parsed.platform : d.platform }))
   }
 
   const onPlatform = (platform: Platform) => {
@@ -254,7 +272,7 @@ export function App() {
 
   const importFromGitHub = async () => {
     if (!isValidGitHubHandle(data.handle)) {
-      setHandleError('Enter your GitHub handle first.')
+      setHandleError(`@${data.handle} is not a GitHub username. They use only letters, numbers and hyphens.`)
       return
     }
     setImporting(true)
@@ -439,6 +457,9 @@ export function App() {
                   prefix="@"
                   value={handleDraft}
                   onChange={onHandle}
+                  onBlur={() => {
+                    if (data.handle) setHandleDraft(data.handle)
+                  }}
                   placeholder="handle"
                   autoCapitalize="none"
                   autoCorrect="off"
